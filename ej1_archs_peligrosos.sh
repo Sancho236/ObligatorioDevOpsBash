@@ -16,8 +16,9 @@ fi
 
 #Determinar si los parametros son vàlidos dentro de una funcion para no afectar los parametros como tal
 function param_validos() {
-	while [ $# -gt 0 ]; do
-		if test -d "$1" || "$1" = "-d" || "$1" = "-g"; then
+	while [ "$#" -gt 0 ]; do
+		if test -d "$1" || test "$1" = "-d" || test "$1" = "-g"
+		then
 			shift
 		else
 			echo "Parametros invalidos" >&2
@@ -26,7 +27,7 @@ function param_validos() {
 	done
 }
 
-param_validos $@
+param_validos "$@"
 
 #Chequeo si alguno de los paràmetros es el directorio, en caso de serlo, lo asigno a la variable "dir". Si el directorio se encuentra en un orden equivocado, hay error y, si no hay un directorio como parametro, le asigno el directorio actual a la variable "dir". Defino cant_param con la cantidad de paramtros que hay.
 case $# in
@@ -65,24 +66,33 @@ case $# in
 		;;
 esac
 
-#Asigno la variable detalle ("-d" o no)
-if test cant_param -eq 3; then
-	detalle="ls -l"
-elif cant_param -eq 2; then
-	if test "$1" = "-d" || "$2" = "-d"; then
-		detalle="ls -l"
+#Funcion para saber si estan las variables "-d" y "-g" o no (devuelve 1 si si o 2 si no)
+function asign_param() {
+	if test "$cant_param" -eq 3; then
+		param=1
+	elif test "$cant_param" -eq 2; then
+		if test "$1" = "$3" || test "$2" = "$3"
+		then
+			param=1
+		else
+			param=2
+		fi
+	elif test "$cant_param" -eq 1; then
+		if test "$1" = "$2"; then
+			param=1
+		else
+			param=2
+		fi
 	else
-		detalle=""
+		param=2
 	fi
-elif cant_param -eq 1; then
-	if test "$1" = "-d"; then
-		detalle="ls -l"
-	else
-		detalle=""
-	fi
-else
-	detalle=""
-fi
+	return $param
+}
+
+asign_param "$@" -d
+param_d="$?"
+asign_param "$@" -g
+param_g="$?"
 
 #Funcion global (poco eficiente)
 function global() {
@@ -105,7 +115,50 @@ function global() {
 	done
 
 	resultado=$((campo1 + campo2 + campo3 + campo4))
-	echo "$resultado"
+	
+	echo "Se encontraron $(find "$dir" -type f | egrep "[^/a-zA-Z0-9._]" | wc -l) archivos posiblemente peligrosos"
+	echo
+	echo "Ìndice de peligrosidad: $resultado"
 }
+
+# IFS con enter para que la shell parta por lineas y no por espacios
+IFS="
+"
+
+# Despliego todos los resultados con ls -l en caso de que el param_d sea 1
+if test "$param_d" -eq 1; then
+	ls -l $(find "$dir" -type f -size +1G)
+	ls -l $(find "$dir" -type f) | egrep "^...x....w"
+	ls -l $(find "$dir" -type f | egrep "[^/a-zA-Z0-9._]")
+	for i in $(ls -l $(find "$dir" -type f)); do
+		if test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1; then
+			echo "$i"
+		fi
+	done
+# Despliego todos los resultados son ls -l
+else
+
+# Despliego los archivos con size +1G sin ls -l
+	find "$dir" -type f -size +1G
+	for i in $(ls -l $(find "$dir" -type f)); do
+# Despliego los permisos sin ls -l
+		if echo "$i" | egrep -q "^...x....w"; then
+			echo "$(echo "$i" | tr -s " " | cut -d" " -f9)"
+		fi	
+# Despliego los archivos con nombres sospechosos sin ls -l
+		if echo "$i" | egrep -q "[^/a-zA-Z0-9._]"; then
+			echo "$(echo "$i" | tr -s " " | cut -d" " -f9)"
+		fi
+# Despliego los hardlinks sin ls -l
+                if test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1; then
+			echo "$(echo "$i" | tr -s " " | cut -d" " -f9)"
+                fi
+        done
+
+fi
+
+if test "$param_g" -eq 1; then
+	global
+fi
 
 
