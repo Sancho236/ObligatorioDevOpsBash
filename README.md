@@ -1,2 +1,6 @@
 # ObligatorioDevOpsBash
 Obligatorio DevOps parte bash Junio 2026
+
+Use cahtgpt para saber como unir espacios para que el comando cut tome bien los campos del ls -l (tr -s " ") para el campo 4 del parametro global
+
+Use chatgpt para saber que el return no puede devolver un numero mas alto que 255 y como troubleshootearlo. Tambien me ayudo a debuggear la funcion.
