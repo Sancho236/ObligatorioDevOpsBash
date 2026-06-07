@@ -117,21 +117,37 @@ function global() {
 	resultado=$((campo1 + campo2 + campo3 + campo4))
 	arch_peligr=$((campo1 / 5 + campo2 + campo3 / 3 + campo4 / 2))
 
+# Despliegue de informacion
 	echo
 	echo "Se encontraron $arch_peligr archivos posiblemente peligrosos"
 	echo
 	echo "Ìndice de peligrosidad: $resultado"
+	echo
 }
+
+# Para que se vea lindo
+echo
 
 # IFS con enter para que la shell parta por lineas y no por espacios
 IFS="
 "
 
+# Hago las variables de lo que busco para saber si los find quedan vacìos antes de hacer el ls -l para no listar el directorio actual
+arch_grandes=$(find "$dir" -type f -size +1G)
+perm_sosp=$(find "$dir" -type f) | egrep "^...x....w"
+arch_sosp=$(find "$dir" -type f | egrep "[^/a-zA-Z0-9._]")
+
 # Despliego todos los resultados con ls -l en caso de que el param_d sea 1
 if test "$param_d" -eq 1; then
-	ls -l $(find "$dir" -type f -size +1G)
-	ls -l $(find "$dir" -type f) | egrep "^...x....w"
-	ls -l $(find "$dir" -type f | egrep "[^/a-zA-Z0-9._]")
+	if test -n "$arch_grandes"; then
+		ls -l "$arch_grandes"
+	fi
+	if test -n "$perm_sosp"; then
+		ls -l "$perm_sosp";
+	fi
+	if test -n "$arch_sosp"; then
+		ls -l "$arch_sosp"
+	fi
 	for i in $(ls -l $(find "$dir" -type f)); do
 		if test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1; then
 			echo "$i"
@@ -141,7 +157,10 @@ if test "$param_d" -eq 1; then
 else
 
 # Despliego los archivos con size +1G sin ls -l
-	find "$dir" -type f -size +1G
+	if test -n "$arch_grandes"; then
+		"$arch_grandes"
+	fi
+
 	for i in $(ls -l $(find "$dir" -type f)); do
 # Despliego los permisos sin ls -l
 		if echo "$i" | egrep -q "^...x....w"; then
