@@ -55,10 +55,10 @@ case $# in
 	1)
 		if test -d "$1"; then
 			dir="$1"
-			cant_param=1
 		else
 			dir=.
 		fi
+		cant_param=1
 		;;
 	*)
 		dir=.
@@ -66,7 +66,7 @@ case $# in
 		;;
 esac
 
-#Funcion para saber si estan las variables "-d" y "-g" o no (devuelve 1 si si o 2 si no)
+#Funcion para saber si estan las variables "-d" y "-g" o no (devuelve 1 si si o 2 si no). Debo llamar la funcion primero con "$@" y luego con mi parametro "-d" o "-g" para que este sea siempre el ùltimo parametro
 function asign_param() {
 	if test "$cant_param" -eq 3; then
 		param=1
@@ -115,8 +115,10 @@ function global() {
 	done
 
 	resultado=$((campo1 + campo2 + campo3 + campo4))
-	
-	echo "Se encontraron $(find "$dir" -type f | egrep "[^/a-zA-Z0-9._]" | wc -l) archivos posiblemente peligrosos"
+	arch_peligr=$((campo1 / 5 + campo2 + campo3 / 3 + campo4 / 2))
+
+	echo
+	echo "Se encontraron $arch_peligr archivos posiblemente peligrosos"
 	echo
 	echo "Ìndice de peligrosidad: $resultado"
 }
@@ -135,7 +137,7 @@ if test "$param_d" -eq 1; then
 			echo "$i"
 		fi
 	done
-# Despliego todos los resultados son ls -l
+# Despliego todos los resultados sin ls -l
 else
 
 # Despliego los archivos con size +1G sin ls -l
@@ -143,11 +145,11 @@ else
 	for i in $(ls -l $(find "$dir" -type f)); do
 # Despliego los permisos sin ls -l
 		if echo "$i" | egrep -q "^...x....w"; then
-			echo "$(echo "$i" | tr -s " " | cut -d" " -f9)"
+			echo "$i" | tr -s " " | cut -d" " -f9
 		fi	
 # Despliego los archivos con nombres sospechosos sin ls -l
 		if echo "$i" | egrep -q "[^/a-zA-Z0-9._]"; then
-			echo "$(echo "$i" | tr -s " " | cut -d" " -f9)"
+			echo "$i" | tr -s " " | cut -d" " -f9
 		fi
 # Despliego los hardlinks sin ls -l
                 if test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1; then
