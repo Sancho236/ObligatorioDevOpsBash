@@ -66,6 +66,14 @@ case $# in
 		;;
 esac
 
+# Chequeo si el directorio esta vacío
+arch_find=$(find "$dir" -type f)
+if test -z "$arch_find"; then
+	echo "No hay archivos en el directorio" >&2
+        exit 5
+fi
+
+
 #Funcion para saber si estan las variables "-d" y "-g" o no (devuelve 1 si si o 2 si no). Debo llamar la funcion primero con "$@" y luego con mi parametro "-d" o "-g" para que este sea siempre el ùltimo parametro
 function asign_param() {
 	if test "$cant_param" -eq 3; then
@@ -94,13 +102,8 @@ param_d="$?"
 asign_param "$@" -g
 param_g="$?"
 
-#Funcion global (poco eficiente)
+#Funcion global ("-g") (poco eficiente)
 function global() {
-	arch_find=$(find "$dir" -type f)
-	if test -z "$arch_find"; then
-		echo "No hay archivos en el directorio" >&2
-		exit 5
-	fi
 	campo1=$((5 * $(ls -l $arch_find | egrep "^...x....w" | wc -l)))
 	campo2=$(find "$dir" -type f -size +1G | wc -l)
 	campo3=$((3 * $(find "$dir" -type f | egrep "[^/a-zA-Z0-9._]" | wc -l)))
@@ -114,8 +117,8 @@ function global() {
 		fi
 	done
 
-	resultado=$((campo1 + campo2 + campo3 + campo4))
-	arch_peligr=$((campo1 / 5 + campo2 + campo3 / 3 + campo4 / 2))
+	resultado=$(("$campo1" + "$campo2" + "$campo3" + "$campo4"))
+	arch_peligr=$(("$campo1" / 5 + "$campo2" + "$campo3" / 3 + "$campo4" / 2))
 
 # Despliegue de informacion
 	echo
@@ -137,43 +140,46 @@ arch_grandes=$(find "$dir" -type f -size +1G)
 perm_sosp=$(find "$dir" -type f) | egrep "^...x....w"
 arch_sosp=$(find "$dir" -type f | egrep "[^/a-zA-Z0-9._]")
 
+# Funcion para desplegar resultados con ls -l
+function despl_con_ls() {
+	if test -n "$1"; then
+		ls -l "$1"
+	fi
+}
+
+#Funcion para desplegar resultados sin ls -l
+function despl_sin_ls() {
+	if test -n "$1"; then
+		"$1"
+	fi
+}
+
 # Despliego todos los resultados con ls -l en caso de que el param_d sea 1
 if test "$param_d" -eq 1; then
-	if test -n "$arch_grandes"; then
-		ls -l "$arch_grandes"
-	fi
-	if test -n "$perm_sosp"; then
-		ls -l "$perm_sosp";
-	fi
-	if test -n "$arch_sosp"; then
-		ls -l "$arch_sosp"
-	fi
+
+	despl_con_ls "$arch_grandes"
+	despl_con_ls "$perm_sosp"
+	despl_con_ls "$arch_sosp"
+
 	for i in $(ls -l $(find "$dir" -type f)); do
 		if test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1; then
 			echo "$i"
 		fi
 	done
+
 # Despliego todos los resultados sin ls -l
 else
 
 # Despliego los archivos con size +1G sin ls -l
-	if test -n "$arch_grandes"; then
-		"$arch_grandes"
-	fi
+
+	despl_sin_ls "$arch_grandes"
 
 	for i in $(ls -l $(find "$dir" -type f)); do
-# Despliego los permisos sin ls -l
-		if echo "$i" | egrep -q "^...x....w"; then
+# Despliego los permisos sin ls -l una sola vez si cumple con alguna de las condiciones (por permisos, nombres o hardlinks)
+		if echo "$i" | egrep -q "^...x....w" || echo "$i" | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1
+		then
 			echo "$i" | tr -s " " | cut -d" " -f9
 		fi	
-# Despliego los archivos con nombres sospechosos sin ls -l
-		if echo "$i" | egrep -q "[^/a-zA-Z0-9._]"; then
-			echo "$i" | tr -s " " | cut -d" " -f9
-		fi
-# Despliego los hardlinks sin ls -l
-                if test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1; then
-			echo "$(echo "$i" | tr -s " " | cut -d" " -f9)"
-                fi
         done
 
 fi
