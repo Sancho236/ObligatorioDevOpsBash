@@ -70,7 +70,7 @@ esac
 arch_find=$(find "$dir" -type f)
 if test -z "$arch_find"; then
 	echo "No hay archivos en el directorio" >&2
-        exit 5
+	exit 5
 fi
 
 
