@@ -144,11 +144,6 @@ echo
 IFS="
 "
 
-# Hago las variables de lo que busco para saber si los find quedan vacìos antes de hacer el ls -l para no listar el directorio actual
-arch_grandes=$(find "$dir" -type f -size +1G)
-perm_sosp=$(find "$dir" -type f) | egrep "^...x....w"
-arch_sosp=$(find "$dir" -type f | egrep "[^/a-zA-Z0-9._]")
-
 # Funcion para desplegar resultados con ls -l
 function despl_con_ls() {
 	if test -n "$1"; then
@@ -156,22 +151,12 @@ function despl_con_ls() {
 	fi
 }
 
-#Funcion para desplegar resultados sin ls -l
-function despl_sin_ls() {
-	if test -n "$1"; then
-		"$1"
-	fi
-}
-
 # Despliego todos los resultados con ls -l en caso de que el param_d sea 1
 if test "$param_d" -eq 1; then
 
-	despl_con_ls "$arch_grandes"
-	despl_con_ls "$perm_sosp"
-	despl_con_ls "$arch_sosp"
-
 	for i in $(ls -l $(find "$dir" -type f)); do
-		if test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1; then
+		if echo "$i" | egrep -q "^...x....w" || echo "$i" | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "        $i" | tr -s " " | cut -d" " -f2)" -gt 1
+		then
 			echo "$i"
 		fi
 	done
@@ -179,11 +164,7 @@ if test "$param_d" -eq 1; then
 # Despliego todos los resultados sin ls -l
 else
 
-# Despliego los archivos con size +1G sin ls -l
-
-	despl_sin_ls "$arch_grandes"
-
-# Despliego los permisos sin ls -l una sola vez si cumple con alguna de las condiciones (por permisos, nombres o hardlinks)
+# Despliego los permisos sin ls -l una sola vez si cumple con alguna de las condiciones (por permisos, tamaño, nombres o hardlinks)
 	for i in $(ls -l $(find "$dir" -type f)); do
 		if echo "$i" | egrep -q "^...x....w" || echo "$i" | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1
 		then
