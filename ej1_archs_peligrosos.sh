@@ -102,30 +102,39 @@ param_d="$?"
 asign_param "$@" -g
 param_g="$?"
 
-#Funcion global ("-g") (poco eficiente)
+# Funcion global ("-g") (poco eficiente)
 function global() {
-	campo1=$((5 * $(ls -l $arch_find | egrep "^...x....w" | wc -l)))
-	campo2=$(find "$dir" -type f -size +1G | wc -l)
-	campo3=$((3 * $(find "$dir" -type f | egrep "[^/a-zA-Z0-9._]" | wc -l)))
-	campo4=0
+
+	wc_campo1=$(ls -l $(find "$dir" -type f) | egrep "^...x....w" | wc -l)
+	wc_campo2=$(find "$dir" -type f -size +1G | wc -l)
+	wc_campo3=$(find "$dir" -type f | egrep "[^/a-zA-Z0-9._]" | wc -l)
+	wc_campo4=0
+
 # Uso IFS para que el for separe por linea y no por espacio
 	IFS="
 	"
-	for i in $(ls -l $arch_find); do
+	for i in $(ls -l $(find "$dir" -type f)); do
 		if test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1; then
-			campo4=$((campo4 + 2))
+			wc_campo4=$((wc_campo4 + 1))
 		fi
 	done
 
-	resultado=$(("$campo1" + "$campo2" + "$campo3" + "$campo4"))
-	arch_peligr=$(("$campo1" / 5 + "$campo2" + "$campo3" / 3 + "$campo4" / 2))
+	resultado=$(("wc_campo1" * 5 + "$wc_campo2" + "wc_campo3" * 3 + "wc_campo4" * 2))
 
-# Despliegue de informacion
+# Calculo de cantidad de archivos peligrosos
+	arch_peligr=0
+	for i in $(ls -l $(find "$dir" -type f)); do
+		if echo "$i" | egrep -q "^...x....w" || echo "$i" | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1
+		then
+			arch_peligr=$(("$arch_peligr" + 1))
+		fi
+	done
+
+# Despliegue de información
 	echo
 	echo "Se encontraron $arch_peligr archivos posiblemente peligrosos"
 	echo
 	echo "Ìndice de peligrosidad: $resultado"
-	echo
 }
 
 # Para que se vea lindo
@@ -174,8 +183,8 @@ else
 
 	despl_sin_ls "$arch_grandes"
 
-	for i in $(ls -l $(find "$dir" -type f)); do
 # Despliego los permisos sin ls -l una sola vez si cumple con alguna de las condiciones (por permisos, nombres o hardlinks)
+	for i in $(ls -l $(find "$dir" -type f)); do
 		if echo "$i" | egrep -q "^...x....w" || echo "$i" | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1
 		then
 			echo "$i" | tr -s " " | cut -d" " -f9
@@ -188,4 +197,5 @@ if test "$param_g" -eq 1; then
 	global
 fi
 
-
+# Para que se vea lindo
+echo
