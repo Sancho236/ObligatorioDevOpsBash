@@ -137,8 +137,10 @@ function global() {
 
 # Calculo de cantidad de archivos peligrosos
 	arch_peligr=0
+
+# El chequeo de +1G lo pongo con un egrep -q sin modificar la salida para que no se muestre en pantalla.
 	for i in $(ls -l $(find "$dir" -type f)); do
-		if echo "$i" | egrep -q "^...x....w" || echo "$i" | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1
+		if echo "$i" | egrep -q "^...x....w" || echo '"$i" -size +1G' | egrep -q ".*"  || echo "$i" | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1
 		then
 			arch_peligr=$(("$arch_peligr" + 1))
 		fi
@@ -168,8 +170,9 @@ function despl_con_ls() {
 # Despliego todos los resultados con ls -l en caso de que el param_d sea 1
 if test "$param_d" -eq 1; then
 
+# El chequeo de +1G lo pongo con un egrep -q sin modificar la salida para que no se muestre en pantalla.
 	for i in $(ls -l $(find "$dir" -type f)); do
-		if echo "$i" | egrep -q "^...x....w" || echo "$i" | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "        $i" | tr -s " " | cut -d" " -f2)" -gt 1
+		if echo "$i" | egrep -q "^...x....w" || echo '"$i" -size +1G' | egrep -q ".*"  || echo "$i" | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "        $i" | tr -s " " | cut -d" " -f2)" -gt 1
 		then
 			echo "$i"
 		fi
@@ -180,7 +183,7 @@ else
 
 # Despliego los permisos sin ls -l una sola vez si cumple con alguna de las condiciones (por permisos, tamaño, nombres o hardlinks)
 	for i in $(ls -l $(find "$dir" -type f)); do
-		if echo "$i" | egrep -q "^...x....w" || echo "$i" | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1
+		if echo "$i" | egrep -q "^...x....w" || echo '"$i" -size +1G' | egrep -q ".*"  || echo "$i" | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1
 		then
 			echo "$i" | tr -s " " | cut -d" " -f9
 		fi	
