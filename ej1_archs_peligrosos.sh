@@ -2,8 +2,8 @@
 
 #Còdigos de exit
 #	1 - maximo parametros excedidos
-#	2 - El directorio no es el ultimo parametro. Sitaxsis equivocada.
-#	3 - parametros invalido
+#	2 - El directorio no es el ultimo parametro o hay más de uno. Sitaxsis equivocada.
+#	3 - parametros invalidos
 #	4 - orden de parametros incorrectos
 #	5 - no hay archivos en el directorio
 
@@ -29,23 +29,25 @@ function param_validos() {
 
 param_validos "$@"
 
-#Chequeo si alguno de los paràmetros es el directorio, en caso de serlo, lo asigno a la variable "dir". Si el directorio se encuentra en un orden equivocado, hay error y, si no hay un directorio como parametro, le asigno el directorio actual a la variable "dir". Defino cant_param con la cantidad de paramtros que hay.
+#Chequeo si alguno de los paràmetros es el directorio, en caso de serlo, lo asigno a la variable "dir". Si el directorio se encuentra en un orden equivocado, hay error y, si no hay un directorio como parametro, le asigno el directorio actual a la variable "dir". Defino cant_param con la cantidad de paramtros que hay. También testeo si hay mas de un parametro directorio.
 case $# in
 	3)
-		if test -d "$3"; then
+		if test -d "$3" && ! test -d "$2" && ! test  -d "$1"
+		then
 			dir="$3"
 			cant_param=3
 		else
-			echo "El directorio no es el ùltimo parametro. Sitaxsis equivocada." >&2
+			echo "El directorio no es el ùltimo parametro o hay más de uno. Sitaxsis equivocada." >&2
 			exit 2
 		fi
 		;;
 	2)
-		if test -d "$2"; then
+		if test -d "$2" && ! test -d "$1"
+		then
 			dir="$2"
 			cant_param=2
 		elif test -d "$1"; then
-			echo "El directorio no es el ultimo parametro. Sitaxsis equivocada." >&2
+			echo "El directorio no es el ultimo parametro o hay más de uno. Sitaxsis equivocada." >&2
 			exit 2
 		else
 			dir=.
@@ -74,16 +76,28 @@ if test -z "$arch_find"; then
 fi
 
 
-#Funcion para saber si estan las variables "-d" y "-g" o no (devuelve 1 si si o 2 si no). Debo llamar la funcion primero con "$@" y luego con mi parametro "-d" o "-g" para que este sea siempre el ùltimo parametro
+# Funcion para saber si estan las variables "-d" y "-g" o no (devuelve 1 si si o 2 si no). Debo llamar la funcion primero con "$@" y luego con mi parametro "-d" o "-g" para que este sea siempre el ùltimo parametro. Si se repiten parámetros, salgo.
 function asign_param() {
+
+# (3 parámetros) Si el directorio no es el tercer parámetro no llega hasta acá
 	if test "$cant_param" -eq 3; then
-		param=1
-	elif test "$cant_param" -eq 2; then
-		if test "$1" = "$3" || test "$2" = "$3"
-		then
-			param=1
+		if test "$1" = "$2"; then
+			echo "Parámetros inválidos"
+			exit 3
 		else
-			param=2
+			param=1
+		fi
+	elif test "$cant_param" -eq 2; then
+		if test "$1" = "$2"; then
+			echo "Parámetros inválidos"
+			exit 3
+		else
+			if test "$1" = "$3" || test "$2" = "$3"
+			then
+				param=1
+			else
+				param=2
+			fi
 		fi
 	elif test "$cant_param" -eq 1; then
 		if test "$1" = "$2"; then
@@ -94,12 +108,12 @@ function asign_param() {
 	else
 		param=2
 	fi
-	return $param
+	return "$param"
 }
 
-asign_param "$@" -d
+asign_param "$@" "-d"
 param_d="$?"
-asign_param "$@" -g
+asign_param "$@" "-g"
 param_g="$?"
 
 # Funcion global ("-g") (poco eficiente)
