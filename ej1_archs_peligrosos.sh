@@ -140,7 +140,7 @@ function global() {
 
 # El chequeo de +1G lo pongo con un egrep -q sin modificar la salida para que no se muestre en pantalla.
 	for i in $(ls -l $(find "$dir" -type f)); do
-		if echo "$i" | egrep -q "^...x....w" || find "$dir" -type f -size +1G | egrep -q ".*" || echo "$i" | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1
+		if echo "$i" | egrep -q "^...x....w" || find "$dir" -type f -size +1G | egrep -q ".*" || echo "$i" | tr -s " " | cut -d" " -f9 | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1
 		then
 			arch_peligr=$(("$arch_peligr" + 1))
 		fi
@@ -172,7 +172,7 @@ if test "$param_d" -eq 1; then
 
 # El chequeo de +1G lo pongo con un egrep -q sin modificar la salida para que no se muestre en pantalla.
 	for i in $(ls -l $(find "$dir" -type f)); do
-		if echo "$i" | egrep -q "^...x....w" || find "$dir" -type f -size +1G | egrep -q ".*" || echo "$i" | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "        $i" | tr -s " " | cut -d" " -f2)" -gt 1
+		if echo "$i" | egrep -q "^...x....w" || find "$dir" -type f -size +1G | egrep -q ".*" || echo "$i" | tr -s " " | cut -d" " -f9 | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1
 		then
 			echo "$i"
 		fi
@@ -183,7 +183,7 @@ else
 
 # Despliego los permisos sin ls -l una sola vez si cumple con alguna de las condiciones (por permisos, tamaño, nombres o hardlinks)
 	for i in $(ls -l $(find "$dir" -type f)); do
-		if echo "$i" | egrep -q "^...x....w" || find "$dir" -type f -size +1G | egrep -q ".*" || echo "$i" | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1
+		if echo "$i" | egrep -q "^...x....w" || find "$dir" -type f -size +1G | egrep -q ".*" || echo "$i" | tr -s " " | cut -d" " -f9 | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1
 		then
 			echo "$i" | tr -s " " | cut -d" " -f9
 		fi	
@@ -201,18 +201,14 @@ echo
 ################PRUEBA##################
 echo "########PRUEBA#########"
 for i in $(ls -l $(find "$dir" -type f)); do
-		if echo "$i" | egrep -q "^...x....w" || find "$dir" -type f -size +1G | egrep -q ".*"  || echo "$i" | egrep -q "^[^/a-zA-Z0-9._]$" || test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1
+		if echo "$i" | egrep -q "^...x....w" || find "$dir" -type f -size +1G | egrep -q ".*"  || echo "$i" | tr -s " " | cut -d" " -f9 | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1
 		then
-			if find "$dir" -type f -size +1G | egrep -q ".*"; then
-				echo "entro mal"
+			if echo "$i" | tr -s " " | cut -d" " -f9 |egrep -q "[^/a-zA-Z0-9._]"; then
+				echo "$i" | tr -s " " | cut -d" " -f9
 			fi
 		fi
 	done
 
 # echo '"$i" -size +1G' | egrep -q ".*"
-
-
-
-
 
 
