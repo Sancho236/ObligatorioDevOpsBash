@@ -1,14 +1,15 @@
 # ObligatorioDevOpsBash
 Obligatorio DevOps parte bash Junio 2026
 
-Use cahtgpt para saber como unir espacios para que el comando cut tome bien los campos del ls -l (tr -s " ") para el campo 4 del parametro global
+- Use chatgpt para saber como unir espacios para que el comando cut tome bien los campos del ls -l (tr -s " ") para el campo 4 del parametro global.
 
-Use chatgpt para saber que el return no puede devolver un numero mas alto que 255 y como troubleshootearlo. Tambien me ayudo a debuggear la funcion.
+Prompt: "Por què no me està desplegando los campos en orden correcto?:
+ls -l $(find "$dir" -type f) | cut -d" " -f2"
 
-Me ayudo a hacer bien el if buscando resultados de true o false con egrep.
+- Use chatgpt para que me ayudara a troubleshootear un problema que tenìa que se desplegaba "ls -l" del directorio actual si el find no encontraba archivos (Me recomendò poner un condicional antes de usar el comando con un "test -n 'archivos find con ls -l'" y recièn dentro del if hacer el "ls -l"
 
-Me ayudo a troubleshootear un problema que tenia que se desplegaba ls -l si no encontraba archivos el find
+Promt: "Me està desplegando el directorio actual si el find no encuentra archivos"
 
+- Use chatgpt para preguntarle còmo hacer un interlineado (separaciòn por lìneas) de una variable a concatenar con previos strings ($'\n')
 
-Le pregunte como hacer un interlineado para concatenar con un enter ($'\n')
-TENGO QUE AGREGAR PROMPTS
+Prompt: "Còmo hago para separar por lìneas una variable que concateno con otras?"
