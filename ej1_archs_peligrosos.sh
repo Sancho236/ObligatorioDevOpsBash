@@ -68,14 +68,6 @@ case $# in
 		;;
 esac
 
-# Chequeo si el directorio esta vacío
-arch_find=$(find "$dir" -type f)
-if test -z "$arch_find"; then
-	echo "No hay archivos en el directorio" >&2
-	exit 5
-fi
-
-
 # Funcion para saber si estan las variables "-d" y "-g" o no (devuelve 1 si si o 2 si no). Debo llamar la funcion primero con "$@" y luego con mi parametro "-d" o "-g" para que este sea siempre el ùltimo parametro. Si se repiten parámetros, salgo.
 function asign_param() {
 
@@ -116,6 +108,13 @@ param_d="$?"
 asign_param "$@" "-g"
 param_g="$?"
 
+# Chequeo si el directorio esta vacío
+arch_find=$(find "$dir" -type f)
+if test -z "$arch_find"; then
+        echo "No hay archivos en el directorio" >&2
+        exit 5
+fi
+
 # Funcion global ("-g") (poco eficiente)
 function global() {
 
@@ -136,59 +135,94 @@ function global() {
 	resultado=$(("wc_campo1" * 5 + "$wc_campo2" + "wc_campo3" * 3 + "wc_campo4" * 2))
 
 # Calculo de cantidad de archivos peligrosos
-	arch_peligr=0
 
-# El chequeo de +1G lo pongo con un egrep -q sin modificar la salida para que no se muestre en pantalla.
+	concat=$(ls -l $(find "$dir" -type f) | egrep "^...x....w" | tr -s " " | cut -d" " -f9)
+	concat+=$'\n'
+	concat+=$(find "$dir" -type f -size +1G)
+	concat+=$'\n'
+	concat+=$(find "$dir" -type f | egrep "[^/a-zA-Z0-9._]")
+	concat+=$'\n'
+
+# Uso IFS para que el for separe por linea y no por espacio
+	IFS="
+	"
 	for i in $(ls -l $(find "$dir" -type f)); do
-		if echo "$i" | egrep -q "^...x....w" || find "$dir" -type f -size +1G | egrep -q ".*" || echo "$i" | tr -s " " | cut -d" " -f9 | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1
-		then
-			arch_peligr=$(("$arch_peligr" + 1))
+		if test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1; then
+			concat+=$(echo "$i" | tr -s " " | cut -d" " -f9)
+			concat+=$'\n'
 		fi
 	done
 
+# Le resto 1 ya que toma el enter vacìo como una lìnea màs
+
+	arch_peligr=$(( $(echo "$concat" | sort | uniq | wc -l) - 1))
+
 # Despliegue de información
 	echo
-	echo "Se encontraron $arch_peligr archivos posiblemente peligrosos"
+	echo "-> Se encontraron $arch_peligr archivos posiblemente peligrosos <-"
 	echo
-	echo "Ìndice de peligrosidad: $resultado"
-}
-
-# Para que se vea lindo
-echo
-
-# IFS con enter para que la shell parta por lineas y no por espacios
-IFS="
-"
-
-# Funcion para desplegar resultados con ls -l
-function despl_con_ls() {
-	if test -n "$1"; then
-		ls -l "$1"
-	fi
+	echo "-> Ìndice de peligrosidad: $resultado <-"
 }
 
 # Despliego todos los resultados con ls -l en caso de que el param_d sea 1
 if test "$param_d" -eq 1; then
 
-# El chequeo de +1G lo pongo con un egrep -q sin modificar la salida para que no se muestre en pantalla.
+# Chequeo antes de desplegar cualquier cosa si la linea me trae algùn archivo, ya que si no lo hace, el comando quedarìa "ls -l" solamente y me desplegarìa el directorio actual
+
+	concat=""
+	concat_check=$(ls -l $(find "$dir" -type f) | egrep "^...x....w" | tr -s " " | cut -d" " -f9)
+	if test -n "$concat_check"; then
+		concat+=$(ls -l "$concat_check")
+	fi
+	concat+=$'\n'
+
+	concat_check=$(find "$dir" -type f -size +1G)
+	if test -n "$concat_check"; then
+		concat+=$(ls -l "$concat_check")
+	fi
+	concat+=$'\n'
+
+	concat_check=$(find "$dir" -type f | egrep "[^/a-zA-Z0-9._]")
+	if test -n "$concat_check"; then
+		concat+=$(ls -l "$concat_check")
+	fi
+	concat+=$'\n'
+
+# Uso IFS para que el for separe por linea y no por espacio
+	IFS="
+	"
 	for i in $(ls -l $(find "$dir" -type f)); do
-		if echo "$i" | egrep -q "^...x....w" || find "$dir" -type f -size +1G | egrep -q ".*" || echo "$i" | tr -s " " | cut -d" " -f9 | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1
-		then
-			echo "$i"
+		if test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1; then
+			concat+=$(ls -l $(echo "$i" | tr -s " " | cut -d" " -f9))
+			concat+=$'\n'
 		fi
 	done
+
+	echo "$concat" | sort | uniq
 
 # Despliego todos los resultados sin ls -l
 else
 
 # Despliego los permisos sin ls -l una sola vez si cumple con alguna de las condiciones (por permisos, tamaño, nombres o hardlinks)
-	for i in $(ls -l $(find "$dir" -type f)); do
-		if echo "$i" | egrep -q "^...x....w" || find "$dir" -type f -size +1G | egrep -q ".*" || echo "$i" | tr -s " " | cut -d" " -f9 | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1
-		then
-			echo "$i" | tr -s " " | cut -d" " -f9
-		fi	
-        done
 
+	concat=$(ls -l $(find "$dir" -type f) | egrep "^...x....w" | tr -s " " | cut -d" " -f9)
+	concat+=$'\n'
+	concat+=$(find "$dir" -type f -size +1G)
+	concat+=$'\n'
+	concat+=$(find "$dir" -type f | egrep "[^/a-zA-Z0-9._]")
+	concat+=$'\n'
+
+# Uso IFS para que el for separe por linea y no por espacio
+	IFS="
+	"
+	for i in $(ls -l $(find "$dir" -type f)); do
+		if test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1; then
+			concat+=$(echo "$i" | tr -s " " | cut -d" " -f9)
+			concat+=$'\n'
+		fi
+	done
+
+	echo "$concat" | sort | uniq
 fi
 
 if test "$param_g" -eq 1; then
@@ -199,16 +233,36 @@ fi
 echo
 
 ################PRUEBA##################
-echo "########PRUEBA#########"
-for i in $(ls -l $(find "$dir" -type f)); do
-		if echo "$i" | egrep -q "^...x....w" || find "$dir" -type f -size +1G | egrep -q ".*"  || echo "$i" | tr -s " " | cut -d" " -f9 | egrep -q "[^/a-zA-Z0-9._]" || test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1
-		then
-			if echo "$i" | tr -s " " | cut -d" " -f9 |egrep -q "[^/a-zA-Z0-9._]"; then
-				echo "$i" | tr -s " " | cut -d" " -f9
-			fi
-		fi
-	done
+#echo "########PRUEBA#########"
 
-# echo '"$i" -size +1G' | egrep -q ".*"
+#concat=""
+#concat_check=$(ls -l $(find "$dir" -type f) | egrep "^...x....w" | tr -s " " | cut -d" " -f9)
+#if test -n "$concat_check"; then
+#	concat+=$(ls -l "$concat_check")
+#fi
+#concat+=$'\n'
 
+#concat_check=$(find "$dir" -type f -size +1G)
+#if test -n "$concat_check"; then
+#	concat+=$(ls -l "$concat_check")
+#fi
+#concat+=$'\n'
+
+#concat_check=$(find "$dir" -type f | egrep "[^/a-zA-Z0-9._]")
+#if test -n "$concat_check"; then
+#	concat+=$(ls -l "$concat_check")
+#fi
+#concat+=$'\n'
+
+# Uso IFS para que el for separe por linea y no por espacio
+#IFS="
+#"
+#for i in $(ls -l $(find "$dir" -type f)); do
+#	if test "$(echo "$i" | tr -s " " | cut -d" " -f2)" -gt 1; then
+#		concat+=$(ls -l $(echo "$i" | tr -s " " | cut -d" " -f9))
+#		concat+=$'\n'
+#	fi
+#done
+
+#echo "$concat" | sort | uniq
 

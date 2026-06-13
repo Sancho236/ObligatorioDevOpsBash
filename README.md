@@ -9,4 +9,6 @@ Me ayudo a hacer bien el if buscando resultados de true o false con egrep.
 
 Me ayudo a troubleshootear un problema que tenia que se desplegaba ls -l si no encontraba archivos el find
 
+
+Le pregunte como hacer un interlineado para concatenar con un enter ($'\n')
 TENGO QUE AGREGAR PROMPTS
