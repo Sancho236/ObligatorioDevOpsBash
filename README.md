@@ -1,6 +1,7 @@
 # ObligatorioDevOpsBash
-Obligatorio DevOps parte bash Junio 2026
+Obligatorio DevOps Junio 2026
 
+## BASH
 - Use chatgpt para saber como unir espacios para que el comando cut tome bien los campos del ls -l (tr -s " ") para el campo 4 del paràmetro global.
 
 Prompt: "Por què no me està desplegando los campos en orden correcto?:
@@ -13,3 +14,7 @@ Promt: "Me està desplegando el directorio actual si el find no encuentra archiv
 - Use chatgpt para preguntarle còmo hacer un interlineado (separaciòn por lìneas) de una variable a concatenar con previos strings ($'\n').
 
 Prompt: "Còmo hago para separar por lìneas una variable que concateno con otras?"
+
+## AWS
+
+
