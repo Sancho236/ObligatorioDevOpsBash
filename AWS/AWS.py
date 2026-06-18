@@ -2,7 +2,7 @@ import boto3
 import os
 
 # Instancias
-rds.client = boto3.client("rds")
+rds = boto3.client("rds")
 ssm = boto3.client("ssm")
 ec2 = boto3.client('ec2')
 
@@ -15,7 +15,7 @@ db_pass = os.environ.get("RDS_ADMIN_PASSWORD")
 try:
 
 # Creo instancia
-    response = client.create_db_instance(
+    response = rds.create_db_instance(
         DBInstanceIdentifier= "obligatoriodb",
         DBName= "obligatorio",
         DBInstanceClass= "db.t3.micro",
@@ -27,8 +27,6 @@ try:
 except rds.exceptions.DBInstanceAlreadyExistsFault:
     print("La instancia ya existe.")
 
-################
-
 ##### SSM PARA AMI DE INSTANCIA EC2 #####
 
 response = ssm.get_parameters(
@@ -39,16 +37,41 @@ response = ssm.get_parameters(
 
 ami = response["Parameters"][0]["Value"]
 
-###############
+##### SECURITY GROUP #####
+
+# Creo security Group
+response = ec2.create_security_group(
+        GroupName= "sg_obligatorio",
+        Description="Permitir trafico web desde cualquier IP"
+)
+sg_id = response["GroupId"]
+
+# Autorizo trafico entrante
+ec2.authorize_security_group_ingress(
+    GroupId=sg_id,
+    IpPermissions=[
+        {
+            'IpProtocol': 'tcp',
+            'FromPort': 80,
+            'ToPort': 80,
+            'IpRanges': [{'CidrIp': '0.0.0.0/0'}]
+        }
+    ]
+)
 
 ##### EC2 #####
+
+#Creo instancia
 response = ec2.run_instances(
     ImageId=ami,
     MinCount=1,
     MaxCount=1,
-    InstanceType="t2.micro"
+    InstanceType="t2.micro",
+    SecurityGroups=["sg_obligatorio"]
 )
-instance_id = response["Instances"][0]["InstanceId"]
 print("Instancia EC2 creada.")
 
-###############
+# Espero a que levante correctamente
+ec2_id = response['Instances'][0]['InstanceId']
+ec2.get_waiter("instance_status_ok").wait(InstanceIds=[ec2_id])
+print("La instancia está lista para usar.")
