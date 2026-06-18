@@ -4,8 +4,8 @@ import os
 # Instancias
 rds = boto3.client("rds")
 ssm = boto3.client("ssm")
-ec2 = boto3.client('ec2')
-
+ec2 = boto3.client("ec2")
+s3 = boto3.client("s3")
 
 ##### RDS #####
 # Contraseña
@@ -63,6 +63,10 @@ ec2.authorize_security_group_ingress(
         }
     ]
 )
+
+##### S3 PARA APLICACIÓN #####
+s3.create_bucket(Bucket="aplicacion-obligatorio-334480")
+s3.upload_file("catalogo-checkout-0.0.1-SNAPSHOT.war", "aplicacion-obligatorio-334480", "aplicacion-s3")
 
 ##### EC2 #####
 
