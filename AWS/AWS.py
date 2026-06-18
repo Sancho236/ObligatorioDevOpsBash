@@ -68,6 +68,9 @@ ec2.authorize_security_group_ingress(
 s3.create_bucket(Bucket="aplicacion-obligatorio-334480")
 s3.upload_file("catalogo-checkout-0.0.1-SNAPSHOT.war", "aplicacion-obligatorio-334480", "aplicacion-s3")
 
+# Waiter
+# print listo
+
 ##### EC2 #####
 
 #Creo instancia
