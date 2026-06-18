@@ -27,6 +27,11 @@ try:
 except rds.exceptions.DBInstanceAlreadyExistsFault:
     print("La instancia ya existe.")
 
+# Waiter para que el db esté funcionando antes de seguir
+rds_id = response["DBInstance"][0]["DBInstanceIdentifier"]
+rds.get_waiter("db_instance_available").wait(DBInstanceIdentifier=[rds_id])
+print("RDS Data Base está lista")
+
 ##### SSM PARA AMI DE INSTANCIA EC2 #####
 
 response = ssm.get_parameters(
@@ -72,6 +77,6 @@ response = ec2.run_instances(
 print("Instancia EC2 creada.")
 
 # Espero a que levante correctamente
-ec2_id = response['Instances'][0]['InstanceId']
+ec2_id = response["Instances"][0]["InstanceId"]
 ec2.get_waiter("instance_status_ok").wait(InstanceIds=[ec2_id])
 print("La instancia está lista para usar.")
