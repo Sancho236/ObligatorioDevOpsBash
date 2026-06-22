@@ -51,14 +51,14 @@ response = ec2.create_security_group(
 )
 sg_id = response["GroupId"]
 
-# Autorizo trafico entrante
+# Autorizo trafico entrante en puerto 8080
 ec2.authorize_security_group_ingress(
     GroupId=sg_id,
     IpPermissions=[
         {
             'IpProtocol': 'tcp',
-            'FromPort': 80,
-            'ToPort': 80,
+            'FromPort': 8080,
+            'ToPort': 8080,
             'IpRanges': [{'CidrIp': '0.0.0.0/0'}]
         }
     ]
@@ -69,7 +69,10 @@ s3.create_bucket(Bucket="aplicacion-obligatorio-334480")
 s3.upload_file("catalogo-checkout-0.0.1-SNAPSHOT.war", "aplicacion-obligatorio-334480", "aplicacion-s3")
 
 # Waiter
-# print listo
+s3.BucketExists(
+    Bucket="aplicacion-obligatorio-334480"
+)
+print("Bucket subido correctamente")
 
 ##### EC2 #####
 
@@ -79,9 +82,15 @@ response = ec2.run_instances(
     MinCount=1,
     MaxCount=1,
     InstanceType="t2.micro",
-    SecurityGroups=["sg_obligatorio"]
+    SecurityGroups=[sg_id],
+    UserData="""#!/bin/bash
+    yum update -y
+    yum install -y httpd
+    systemctl start httpd
+    systemctl enable httpd
+    aws s3 cp s3://aplicacion-obligatorio-334480/aplicacion-s3 .
+    """,
 )
-print("Instancia EC2 creada.")
 
 # Espero a que levante correctamente
 ec2_id = response["Instances"][0]["InstanceId"]
