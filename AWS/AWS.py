@@ -20,7 +20,7 @@ try:
         DBName= "obligatorio",
         DBInstanceClass= "db.t3.micro",
         Engine= "mysql",
-        MasterUsername= "admin",
+        MasterUsername= "DB_Admin",
         MasterUserPassword= db_pass
     )
     print("Instancia creada correctamente.")
@@ -75,6 +75,9 @@ s3.BucketExists(
 print("Bucket subido correctamente")
 
 ##### EC2 #####
+## Creo variables para DB_User y DB_Password
+DB_SECRET_USER = response["DBInstance"][0]["MasterUsername"]
+DB_SECRET_PASSWORD = response["DBInstance"][0]["MasterUsernamePassword"]
 
 #Creo instancia
 response = ec2.run_instances(
@@ -84,11 +87,51 @@ response = ec2.run_instances(
     InstanceType="t2.micro",
     SecurityGroups=[sg_id],
     UserData="""#!/bin/bash
-    yum update -y
-    yum install -y httpd
-    systemctl start httpd
-    systemctl enable httpd
-    aws s3 cp s3://aplicacion-obligatorio-334480/aplicacion-s3 .
+    sudo dnf update -y
+    sudo dnf install -y java-17-amazon-corretto java-17-amazon-corretto-devel maven unzip awscli wget tar
+    
+    cd /tmp
+    TOMCAT_VERSION=10.1.53
+    wget https://archive.apache.org/dist/tomcat/tomcat-10/v${TOMCAT_VERSION}/bin/apache-tomcat-${TOMCAT_VERSION}.tar.gz
+    sudo useradd -r -m -U -d /opt/tomcat -s /bin/false tomcat
+    sudo mkdir -p /opt/tomcat
+    sudo tar -xzf apache-tomcat-${TOMCAT_VERSION}.tar.gz -C /opt/tomcat --strip-components=1
+    sudo chown -R tomcat:tomcat /opt/tomcat
+    
+    sudo rm -rf /opt/tomcat/webapps/ROOT /opt/tomcat/webapps/ROOT.war
+    sudo aws s3 cp s3://aplicacion-obligatorio-334480/aplicacion-s3 /opt/tomcat/webapps/ROOT.war
+    sudo chown -R tomcat:tomcat /opt/tomcat/webapps
+    
+    sudo tee /etc/systemd/system/tomcat.service >/dev/null <<EOF
+    [Unit]
+    Description=Apache Tomcat
+    After=network.target
+    
+    [Service]
+    Type=forking
+    User=tomcat
+    Group=tomcat
+    Environment=JAVA_HOME=/usr/lib/jvm/java-17-amazon-corretto
+    Environment=DB_HOST=HOST_O_ENDPOINT_DE_POSTGRES
+    Environment=DB_PORT=5432
+    Environment=DB_NAME=ecommerce_catalogo
+    Environment=DB_USER={DB_SECRET_USER}
+    Environment=DB_PASSWORD={DB_SECRET_PASSWORD}
+    Environment=CATALINA_PID=/opt/tomcat/temp/tomcat.pid
+    Environment=CATALINA_HOME=/opt/tomcat
+    Environment=CATALINA_BASE=/opt/tomcat
+    ExecStart=/opt/tomcat/bin/startup.sh
+    ExecStop=/opt/tomcat/bin/shutdown.sh
+    Restart=on-failure
+    
+    [Install]
+    WantedBy=multi-user.target
+    EOF
+    
+    sudo systemctl daemon-reload
+    sudo systemctl enable tomcat
+    sudo systemctl restart tomcat
+    sudo systemctl status tomcat
     """,
 )
 
