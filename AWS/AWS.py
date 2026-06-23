@@ -1,5 +1,4 @@
 import boto3
-import os
 
 # Instancias
 rds = boto3.client("rds")
@@ -17,7 +16,7 @@ try:
 
 # Creo instancia
     response = rds.create_db_instance(
-        DBInstanceIdentifier= "obligatoriodb2",
+        DBInstanceIdentifier= "obligatoriodb",
         DBName= "obligatorio",
         DBInstanceClass= "db.t3.micro",
         Engine= "mysql",
@@ -48,7 +47,7 @@ ami = response["Parameters"][0]["Value"]
 
 # Creo security Group
 response = ec2.create_security_group(
-        GroupName= "sg_obligatorio",
+        GroupName= "sg_obligatorio1",
         Description="Permitir trafico web desde cualquier IP"
 )
 sg_id = response["GroupId"]
@@ -68,18 +67,18 @@ ec2.authorize_security_group_ingress(
 
 ##### S3 PARA APLICACIÓN #####
 s3.create_bucket(Bucket="aplicacion-obligatorio-334480")
-s3.upload_file("catalogo-checkout-0.0.1-SNAPSHOT.war", "aplicacion-obligatorio-334480", "aplicacion-s3")
+s3.upload_file("../catalogo-checkout-0.0.1-SNAPSHOT.war", "aplicacion-obligatorio-334480", "aplicacion-s3-1")
 
 # Waiter
-s3.BucketExists(
+s3.head_bucket(
     Bucket="aplicacion-obligatorio-334480"
 )
 print("Bucket subido correctamente")
 
 ##### EC2 #####
 ## Creo variables para DB_User y DB_Password
-DB_SECRET_USER = response["DBInstance"][0]["MasterUsername"]
-DB_SECRET_PASSWORD = response["DBInstance"][0]["MasterUsernamePassword"]
+DB_SECRET_USER = response["DBInstance"]["MasterUsername"]
+DB_SECRET_PASSWORD = response["DBInstance"]["MasterUsernamePassword"]
 
 #Creo instancia
 response = ec2.run_instances(
@@ -140,4 +139,5 @@ response = ec2.run_instances(
 # Espero a que levante correctamente
 ec2_id = response["Instances"][0]["InstanceId"]
 ec2.get_waiter("instance_status_ok").wait(InstanceIds=[ec2_id])
+ec2.get_waiter("instance_running").wait(InstanceIds=[ec2_id])
 print("La instancia está lista para usar.")
