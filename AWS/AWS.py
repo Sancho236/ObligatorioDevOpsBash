@@ -6,10 +6,11 @@ rds = boto3.client("rds")
 ssm = boto3.client("ssm")
 ec2 = boto3.client("ec2")
 s3 = boto3.client("s3")
+secretmanager = boto3.client("secretsmanager")
 
 ##### RDS #####
 # Contraseña
-db_pass = os.environ.get("RDS_ADMIN_PASSWORD")
+db_pass =  open("DB_pass.txt", 'r').read().strip()
 
 # Try para no crear la instancia una segunda vez sin querer
 try:
