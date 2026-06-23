@@ -17,20 +17,21 @@ try:
 
 # Creo instancia
     response = rds.create_db_instance(
-        DBInstanceIdentifier= "obligatoriodb",
+        DBInstanceIdentifier= "obligatoriodb2",
         DBName= "obligatorio",
         DBInstanceClass= "db.t3.micro",
         Engine= "mysql",
         MasterUsername= "DB_Admin",
-        MasterUserPassword= db_pass
+        MasterUserPassword= db_pass,
+        AllocatedStorage=20
     )
-    print("Instancia creada correctamente.")
+    print("Database creada correctamente.")
 except rds.exceptions.DBInstanceAlreadyExistsFault:
     print("La instancia ya existe.")
 
 # Waiter para que el db esté funcionando antes de seguir
-rds_id = response["DBInstance"][0]["DBInstanceIdentifier"]
-rds.get_waiter("db_instance_available").wait(DBInstanceIdentifier=[rds_id])
+rds_id = response["DBInstance"]["DBInstanceIdentifier"]
+rds.get_waiter("db_instance_available").wait(DBInstanceIdentifier=rds_id)
 print("RDS Data Base está lista")
 
 ##### SSM PARA AMI DE INSTANCIA EC2 #####
