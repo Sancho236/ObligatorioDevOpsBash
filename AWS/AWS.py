@@ -10,7 +10,7 @@ secretmanager = boto3.client("secretsmanager")
 ##### SECURITY GROUP EC2 #####
 # Creo security Group
 response = ec2.create_security_group(
-        GroupName= "sg_obligatorio1_ec2",
+        GroupName= "sg_obligatorio2_ec2",
         Description="Permitir trafico web desde cualquier IP"
 )
 sg_id = response["GroupId"]
@@ -31,7 +31,7 @@ ec2.authorize_security_group_ingress(
 ##### Security Group RDS #####
 # Creo security Group
 response = ec2.create_security_group(
-        GroupName= "sg_obligatorio1_rds",
+        GroupName= "sg_obligatorio_rds",
         Description="Permitir puerto 5432 en RDS"
 )
 sg_id_rds = response["GroupId"]
@@ -44,7 +44,11 @@ ec2.authorize_security_group_ingress(
             'IpProtocol': 'tcp',
             'FromPort': 5432,
             'ToPort': 5432,
-            'GroupId': sg_id,
+            'UserIdGroupPairs': [
+                {
+                    'GroupId': sg_id
+                }
+            ]
         }
     ]
 )
