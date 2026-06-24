@@ -7,47 +7,10 @@ ec2 = boto3.client("ec2")
 s3 = boto3.client("s3")
 secretmanager = boto3.client("secretsmanager")
 
-##### RDS #####
-# Contraseña
-db_pass =  open("DB_pass.txt", 'r').read().strip()
-
-# Try para no crear la instancia una segunda vez sin querer
-try:
-
-# Creo instancia
-    response = rds.create_db_instance(
-        DBInstanceIdentifier= "obligatoriodb",
-        DBName= "obligatorio",
-        DBInstanceClass= "db.t3.micro",
-        Engine= "mysql",
-        MasterUsername= "DB_Admin",
-        MasterUserPassword= db_pass,
-        AllocatedStorage=20
-    )
-    print("Database creada correctamente.")
-except rds.exceptions.DBInstanceAlreadyExistsFault:
-    print("La instancia ya existe.")
-
-# Waiter para que el db esté funcionando antes de seguir
-rds_id = response["DBInstance"]["DBInstanceIdentifier"]
-rds.get_waiter("db_instance_available").wait(DBInstanceIdentifier=rds_id)
-print("RDS Data Base está lista")
-
-##### SSM PARA AMI DE INSTANCIA EC2 #####
-
-response = ssm.get_parameters(
-    Names=[
-        '/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64'
-    ]
-)
-
-ami = response["Parameters"][0]["Value"]
-
-##### SECURITY GROUP #####
-
+##### SECURITY GROUP EC2 #####
 # Creo security Group
 response = ec2.create_security_group(
-        GroupName= "sg_obligatorio1",
+        GroupName= "sg_obligatorio1_ec2",
         Description="Permitir trafico web desde cualquier IP"
 )
 sg_id = response["GroupId"]
@@ -65,6 +28,72 @@ ec2.authorize_security_group_ingress(
     ]
 )
 
+##### Security Group RDS #####
+# Creo security Group
+response = ec2.create_security_group(
+        GroupName= "sg_obligatorio1_rds",
+        Description="Permitir puerto 5432 en RDS"
+)
+sg_id_rds = response["GroupId"]
+
+# Autorizo trafico entrante en puerto 8080
+ec2.authorize_security_group_ingress(
+    GroupId=sg_id_rds,
+    IpPermissions=[
+        {
+            'IpProtocol': 'tcp',
+            'FromPort': 5432,
+            'ToPort': 5432,
+            'GroupId': sg_id,
+        }
+    ]
+)
+
+##### RDS #####
+# Variables nombres
+DB_Id="obligatorio1"
+DB_User="DB_Admin"
+DB_Name="obligatorio1"
+
+# Contraseña
+db_pass =  open("DB_pass.txt", 'r').read().strip()
+
+# Try para no crear la instancia una segunda vez sin querer
+try:
+
+# Creo instancia
+    response = rds.create_db_instance(
+        DBInstanceIdentifier= DB_Id,
+        DBName= DB_Name,
+        DBInstanceClass= "db.t3.micro",
+        Engine= "postgres",
+        MasterUsername=DB_User,
+        MasterUserPassword= db_pass,
+        AllocatedStorage=20,
+        VpcSecurityGroupIds=[sg_id_rds]
+    )
+    print("Database creada correctamente.")
+except rds.exceptions.DBInstanceAlreadyExistsFault:
+    print("La instancia ya existe.")
+
+# Waiter para que el db esté funcionando antes de seguir
+rds_id = response["DBInstance"]["DBInstanceIdentifier"]
+rds.get_waiter("db_instance_available").wait(DBInstanceIdentifier=rds_id)
+print("RDS Data Base está lista")
+
+response = rds.describe_db_instances(DBInstanceIdentifier=DB_Id)
+endpoint = response['DBInstances']['Endpoint']['Address']
+
+##### SSM PARA AMI DE INSTANCIA EC2 #####
+
+response = ssm.get_parameters(
+    Names=[
+        '/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64'
+    ]
+)
+
+ami = response["Parameters"][0]["Value"]
+
 ##### S3 PARA APLICACIÓN #####
 s3.create_bucket(Bucket="aplicacion-obligatorio-334480")
 s3.upload_file("../catalogo-checkout-0.0.1-SNAPSHOT.war", "aplicacion-obligatorio-334480", "aplicacion-s3-1")
@@ -76,10 +105,6 @@ s3.head_bucket(
 print("Bucket subido correctamente")
 
 ##### EC2 #####
-## Creo variables para DB_User y DB_Password
-DB_SECRET_USER = response["DBInstance"]["MasterUsername"]
-DB_SECRET_PASSWORD = response["DBInstance"]["MasterUsernamePassword"]
-
 #Creo instancia
 response = ec2.run_instances(
     ImageId=ami,
@@ -87,7 +112,7 @@ response = ec2.run_instances(
     MaxCount=1,
     InstanceType="t2.micro",
     SecurityGroups=[sg_id],
-    UserData="""#!/bin/bash
+    UserData=f"""#!/bin/bash
     sudo dnf update -y
     sudo dnf install -y java-17-amazon-corretto java-17-amazon-corretto-devel maven unzip awscli wget tar
     
@@ -113,11 +138,11 @@ response = ec2.run_instances(
     User=tomcat
     Group=tomcat
     Environment=JAVA_HOME=/usr/lib/jvm/java-17-amazon-corretto
-    Environment=DB_HOST=HOST_O_ENDPOINT_DE_POSTGRES
+    Environment=DB_HOST={endpoint}
     Environment=DB_PORT=5432
-    Environment=DB_NAME=ecommerce_catalogo
-    Environment=DB_USER={DB_SECRET_USER}
-    Environment=DB_PASSWORD={DB_SECRET_PASSWORD}
+    Environment=DB_NAME={DB_Name}
+    Environment=DB_USER={DB_User}
+    Environment=DB_PASSWORD={db_pass}
     Environment=CATALINA_PID=/opt/tomcat/temp/tomcat.pid
     Environment=CATALINA_HOME=/opt/tomcat
     Environment=CATALINA_BASE=/opt/tomcat
@@ -137,7 +162,7 @@ response = ec2.run_instances(
 )
 
 # Espero a que levante correctamente
-ec2_id = response["Instances"][0]["InstanceId"]
+ec2_id = response["Instances"]["InstanceId"]
 ec2.get_waiter("instance_status_ok").wait(InstanceIds=[ec2_id])
 ec2.get_waiter("instance_running").wait(InstanceIds=[ec2_id])
 print("La instancia está lista para usar.")
