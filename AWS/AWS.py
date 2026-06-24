@@ -7,10 +7,10 @@ ec2 = boto3.client("ec2")
 s3 = boto3.client("s3")
 secretmanager = boto3.client("secretsmanager")
 
-##### SECURITY GROUP EC2 #####
+##### Security Group EC2 #####
 # Creo security Group
 response = ec2.create_security_group(
-        GroupName= "sg_obligatorio2_ec2",
+        GroupName= "sg_obligatorio3_ec2",
         Description="Permitir trafico tcp entrante desde cualquier IP"
 )
 sg_id = response["GroupId"]
@@ -31,7 +31,7 @@ ec2.authorize_security_group_ingress(
 ##### Security Group RDS #####
 # Creo security Group
 response = ec2.create_security_group(
-        GroupName= "sg_obligatorio_rds",
+        GroupName= "sg_obligatorio3_rds",
         Description="Permitir trafico tcp entrante en puerto 5432 vinculado al sg EC2"
 )
 sg_id_rds = response["GroupId"]
@@ -55,30 +55,25 @@ ec2.authorize_security_group_ingress(
 
 ##### RDS #####
 # Variables nombres
-DB_Id="obligatorio1"
+DB_Id="obligatorio2"
 DB_User="DB_Admin"
 DB_Name="obligatorio1"
 
 # Contraseña
 db_pass =  open("DB_pass.txt", 'r').read().strip()
 
-# Try para no crear la instancia una segunda vez sin querer
-try:
-
 # Creo instancia
-    response = rds.create_db_instance(
-        DBInstanceIdentifier= DB_Id,
-        DBName= DB_Name,
-        DBInstanceClass= "db.t3.micro",
-        Engine= "postgres",
-        MasterUsername=DB_User,
-        MasterUserPassword= db_pass,
-        AllocatedStorage=20,
-        VpcSecurityGroupIds=[sg_id_rds]
-    )
-    print("Database creada correctamente.")
-except rds.exceptions.DBInstanceAlreadyExistsFault:
-    print("La instancia ya existe.")
+response = rds.create_db_instance(
+    DBInstanceIdentifier= DB_Id,
+    DBName= DB_Name,
+    DBInstanceClass= "db.t3.micro",
+    Engine= "postgres",
+    MasterUsername=DB_User,
+    MasterUserPassword= db_pass,
+    AllocatedStorage=20,
+    VpcSecurityGroupIds=[sg_id_rds]
+)
+print("Database creada correctamente.")
 
 # Waiter para que el db esté funcionando antes de seguir
 rds_id = response["DBInstance"]["DBInstanceIdentifier"]
@@ -86,7 +81,7 @@ rds.get_waiter("db_instance_available").wait(DBInstanceIdentifier=rds_id)
 print("RDS Data Base está lista")
 
 response = rds.describe_db_instances(DBInstanceIdentifier=DB_Id)
-endpoint = response['DBInstances']['Endpoint']['Address']
+endpoint = response['DBInstances'][0]['Endpoint']['Address']
 
 ##### SSM PARA AMI DE INSTANCIA EC2 #####
 
