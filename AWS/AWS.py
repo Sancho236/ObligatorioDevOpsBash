@@ -10,7 +10,7 @@ secretmanager = boto3.client("secretsmanager")
 ##### Security Group EC2 #####
 # Creo security Group
 response = ec2.create_security_group(
-        GroupName= "sg_obligatorio3_ec2",
+        GroupName= "sg_obligatorio4_ec2",
         Description="Permitir trafico tcp entrante desde cualquier IP"
 )
 sg_id = response["GroupId"]
@@ -31,7 +31,7 @@ ec2.authorize_security_group_ingress(
 ##### Security Group RDS #####
 # Creo security Group
 response = ec2.create_security_group(
-        GroupName= "sg_obligatorio3_rds",
+        GroupName= "sg_obligatorio4_rds",
         Description="Permitir trafico tcp entrante en puerto 5432 vinculado al sg EC2"
 )
 sg_id_rds = response["GroupId"]
@@ -55,7 +55,7 @@ ec2.authorize_security_group_ingress(
 
 ##### RDS #####
 # Variables nombres
-DB_Id="obligatorio2"
+DB_Id="obligatorio4"
 DB_User="DB_Admin"
 DB_Name="obligatorio1"
 
@@ -104,6 +104,8 @@ s3.head_bucket(
 print("Bucket subido correctamente")
 
 ##### EC2 #####
+TOMCAT_VERSION="10.1.53"
+
 #Creo instancia
 response = ec2.run_instances(
     ImageId=ami,
@@ -116,11 +118,10 @@ response = ec2.run_instances(
     sudo dnf install -y java-17-amazon-corretto java-17-amazon-corretto-devel maven unzip awscli wget tar
     
     cd /tmp
-    TOMCAT_VERSION=10.1.53
-    wget https://archive.apache.org/dist/tomcat/tomcat-10/v${TOMCAT_VERSION}/bin/apache-tomcat-${TOMCAT_VERSION}.tar.gz
+    wget https://archive.apache.org/dist/tomcat/tomcat-10/v{TOMCAT_VERSION}/bin/apache-tomcat-{TOMCAT_VERSION}.tar.gz
     sudo useradd -r -m -U -d /opt/tomcat -s /bin/false tomcat
     sudo mkdir -p /opt/tomcat
-    sudo tar -xzf apache-tomcat-${TOMCAT_VERSION}.tar.gz -C /opt/tomcat --strip-components=1
+    sudo tar -xzf apache-tomcat-{TOMCAT_VERSION}.tar.gz -C /opt/tomcat --strip-components=1
     sudo chown -R tomcat:tomcat /opt/tomcat
     
     sudo rm -rf /opt/tomcat/webapps/ROOT /opt/tomcat/webapps/ROOT.war
