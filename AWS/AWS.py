@@ -10,7 +10,7 @@ secretmanager = boto3.client("secretsmanager")
 ##### Security Group EC2 #####
 # Creo security Group
 response = ec2.create_security_group(
-        GroupName= "sg_obligatorio7_ec2",
+        GroupName= "sg_obligatorio8_ec2",
         Description="Permitir trafico tcp entrante desde cualquier IP"
 )
 sg_id = response["GroupId"]
@@ -31,7 +31,7 @@ ec2.authorize_security_group_ingress(
 ##### Security Group RDS #####
 # Creo security Group
 response = ec2.create_security_group(
-        GroupName= "sg_obligatorio7_rds",
+        GroupName= "sg_obligatorio8_rds",
         Description="Permitir trafico tcp entrante en puerto 5432 vinculado al sg EC2"
 )
 sg_id_rds = response["GroupId"]
@@ -55,7 +55,7 @@ ec2.authorize_security_group_ingress(
 
 ##### RDS #####
 # Variables nombres
-DB_Id="obligatorio7"
+DB_Id="obligatorio8"
 DB_User="DB_Admin"
 DB_Name="obligatorio1"
 
@@ -114,54 +114,55 @@ response = ec2.run_instances(
     InstanceType="t2.micro",
     SecurityGroupIds=[sg_id],
     IamInstanceProfile={
-        'Name': 'LabInstanceProfile'  # Cambia por tu perfil de instancia IAM si es necesario
+        'Name': 'LabInstanceProfile'  # Cambio perfil de instancia IAM
     },
+# Lo pego a la izquierda por mal reconocimiento del EOF
     UserData=f"""#!/bin/bash
-    sudo dnf update -y
-    sudo dnf install -y java-17-amazon-corretto java-17-amazon-corretto-devel maven unzip awscli wget tar
-    
-    cd /tmp
-    wget https://archive.apache.org/dist/tomcat/tomcat-10/v{TOMCAT_VERSION}/bin/apache-tomcat-{TOMCAT_VERSION}.tar.gz
-    sudo useradd -r -m -U -d /opt/tomcat -s /bin/false tomcat
-    sudo mkdir -p /opt/tomcat
-    sudo tar -xzf apache-tomcat-{TOMCAT_VERSION}.tar.gz -C /opt/tomcat --strip-components=1
-    sudo chown -R tomcat:tomcat /opt/tomcat
-    
-    sudo rm -rf /opt/tomcat/webapps/ROOT /opt/tomcat/webapps/ROOT.war
-    sudo aws s3 cp s3://aplicacion-obligatorio-334480/aplicacion-s3-1 /opt/tomcat/webapps/ROOT.war
-    sudo chown -R tomcat:tomcat /opt/tomcat/webapps
-    
-    sudo tee /etc/systemd/system/tomcat.service >/dev/null <<EOF
-    [Unit]
-    Description=Apache Tomcat
-    After=network.target
-    
-    [Service]
-    Type=forking
-    User=tomcat
-    Group=tomcat
-    Environment=JAVA_HOME=/usr/lib/jvm/java-17-amazon-corretto
-    Environment=DB_HOST={endpoint}
-    Environment=DB_PORT=5432
-    Environment=DB_NAME={DB_Name}
-    Environment=DB_USER={DB_User}
-    Environment=DB_PASSWORD={db_pass}
-    Environment=CATALINA_PID=/opt/tomcat/temp/tomcat.pid
-    Environment=CATALINA_HOME=/opt/tomcat
-    Environment=CATALINA_BASE=/opt/tomcat
-    ExecStart=/opt/tomcat/bin/startup.sh
-    ExecStop=/opt/tomcat/bin/shutdown.sh
-    Restart=on-failure
-    
-    [Install]
-    WantedBy=multi-user.target
-    EOF
-    
-    sudo systemctl daemon-reload
-    sudo systemctl enable tomcat
-    sudo systemctl restart tomcat
-    sudo systemctl status tomcat
-    """
+sudo dnf update -y
+sudo dnf install -y java-17-amazon-corretto java-17-amazon-corretto-devel maven unzip awscli wget tar
+
+cd /tmp
+wget https://archive.apache.org/dist/tomcat/tomcat-10/v{TOMCAT_VERSION}/bin/apache-tomcat-{TOMCAT_VERSION}.tar.gz
+sudo useradd -r -m -U -d /opt/tomcat -s /bin/false tomcat
+sudo mkdir -p /opt/tomcat
+sudo tar -xzf apache-tomcat-{TOMCAT_VERSION}.tar.gz -C /opt/tomcat --strip-components=1
+sudo chown -R tomcat:tomcat /opt/tomcat
+
+sudo rm -rf /opt/tomcat/webapps/ROOT /opt/tomcat/webapps/ROOT.war
+sudo aws s3 cp s3://aplicacion-obligatorio-334480/aplicacion-s3-1 /opt/tomcat/webapps/ROOT.war
+sudo chown -R tomcat:tomcat /opt/tomcat/webapps
+
+sudo tee /etc/systemd/system/tomcat.service >/dev/null <<EOF
+[Unit]
+Description=Apache Tomcat
+After=network.target
+
+[Service]
+Type=forking
+User=tomcat
+Group=tomcat
+Environment=JAVA_HOME=/usr/lib/jvm/java-17-amazon-corretto
+Environment=DB_HOST={endpoint}
+Environment=DB_PORT=5432
+Environment=DB_NAME={DB_Name}
+Environment=DB_USER={DB_User}
+Environment=DB_PASSWORD={db_pass}
+Environment=CATALINA_PID=/opt/tomcat/temp/tomcat.pid
+Environment=CATALINA_HOME=/opt/tomcat
+Environment=CATALINA_BASE=/opt/tomcat
+ExecStart=/opt/tomcat/bin/startup.sh
+ExecStop=/opt/tomcat/bin/shutdown.sh
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable tomcat
+sudo systemctl restart tomcat
+sudo systemctl status tomcat
+"""
 )
 
 # Espero a que levante correctamente
