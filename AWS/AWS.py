@@ -10,7 +10,7 @@ secretmanager = boto3.client("secretsmanager")
 ##### Security Group EC2 #####
 # Creo security Group
 response = ec2.create_security_group(
-        GroupName= "sg_obligatorio6_ec2",
+        GroupName= "sg_obligatorio7_ec2",
         Description="Permitir trafico tcp entrante desde cualquier IP"
 )
 sg_id = response["GroupId"]
@@ -31,7 +31,7 @@ ec2.authorize_security_group_ingress(
 ##### Security Group RDS #####
 # Creo security Group
 response = ec2.create_security_group(
-        GroupName= "sg_obligatorio6_rds",
+        GroupName= "sg_obligatorio7_rds",
         Description="Permitir trafico tcp entrante en puerto 5432 vinculado al sg EC2"
 )
 sg_id_rds = response["GroupId"]
@@ -55,7 +55,7 @@ ec2.authorize_security_group_ingress(
 
 ##### RDS #####
 # Variables nombres
-DB_Id="obligatorio6"
+DB_Id="obligatorio7"
 DB_User="DB_Admin"
 DB_Name="obligatorio1"
 
@@ -113,6 +113,9 @@ response = ec2.run_instances(
     MaxCount=1,
     InstanceType="t2.micro",
     SecurityGroupIds=[sg_id],
+    IamInstanceProfile={
+        'Name': 'LabInstanceProfile'  # Cambia por tu perfil de instancia IAM si es necesario
+    },
     UserData=f"""#!/bin/bash
     sudo dnf update -y
     sudo dnf install -y java-17-amazon-corretto java-17-amazon-corretto-devel maven unzip awscli wget tar
@@ -125,7 +128,7 @@ response = ec2.run_instances(
     sudo chown -R tomcat:tomcat /opt/tomcat
     
     sudo rm -rf /opt/tomcat/webapps/ROOT /opt/tomcat/webapps/ROOT.war
-    sudo aws s3 cp s3://aplicacion-obligatorio-334480/aplicacion-s3 /opt/tomcat/webapps/ROOT.war
+    sudo aws s3 cp s3://aplicacion-obligatorio-334480/aplicacion-s3-1 /opt/tomcat/webapps/ROOT.war
     sudo chown -R tomcat:tomcat /opt/tomcat/webapps
     
     sudo tee /etc/systemd/system/tomcat.service >/dev/null <<EOF
