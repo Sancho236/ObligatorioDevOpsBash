@@ -162,7 +162,7 @@ response = ec2.run_instances(
 )
 
 # Espero a que levante correctamente
-ec2_id = response["Instances"]["InstanceId"]
+ec2_id = response["Instances"][0]["InstanceId"]
 ec2.get_waiter("instance_status_ok").wait(InstanceIds=[ec2_id])
 ec2.get_waiter("instance_running").wait(InstanceIds=[ec2_id])
 print("La instancia está lista para usar.")
