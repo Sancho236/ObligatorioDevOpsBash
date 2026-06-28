@@ -15,87 +15,239 @@ Promt: "Me està desplegando el directorio actual si el find no encuentra archiv
 
 Prompt: "Còmo hago para separar por lìneas una variable que concateno con otras?"
 
-## AWS
+# Despliegue del Proyecto en AWS
 
-- Asegurarme de que el sistema este actualizado
+## 1. Actualizar el sistema
 
+```bash
 sudo dnf -y update
+```
 
-- Tener dependencias necesarias (git, aws cli, python y pip (gestor de paquetes python))
+---
 
+## 2. Instalar dependencias
+
+### Git
+
+```bash
 sudo dnf install -y git
-Verificamos: git --version
+```
 
+Verificar la instalación:
+
+```bash
+git --version
+```
+
+### AWS CLI
+
+Descargar e instalar AWS CLI:
+
+```bash
 curl https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o awscliv2.zip
+
 unzip awscliv2.zip
+
 sudo ./aws/install
-Verificamos: aws --version (presionamos "y" si pide instalar dependencias)
-- Si aùn no consiguiò instalar adecuadamente las dependencias procedemos con:
+```
 
+Verificar la instalación:
+
+```bash
+aws --version
+```
+
+> Si durante la instalación solicita instalar dependencias, responder **`y`**.
+
+Si la instalación no fue correcta, ejecutar:
+
+```bash
 sudo dnf install -y awscli2 awscli
-Verificamos: aws --version
+```
 
-sudo dnf install -y pyhton3
-Verificamos: python3 --version
+Verificar nuevamente:
 
+```bash
+aws --version
+```
+
+---
+
+### Python 3
+
+Instalar Python:
+
+```bash
+sudo dnf install -y python3
+```
+
+Verificar:
+
+```bash
+python3 --version
+```
+
+### Pip
+
+Instalar el gestor de paquetes de Python:
+
+```bash
 sudo dnf install -y python3-pip
-Verificamos: pip3 --version
+```
 
-- Instalo boto3
+Verificar:
+
+```bash
+pip3 --version
+```
+
+### Boto3
+
+Instalar la librería de AWS para Python:
+
+```bash
 sudo pip3 install boto3
+```
 
-Creo key ssh para vinvular a mi github
+---
 
-- ssh-keygen (podemos dejar las opciones que nos pide en default presionando enter 3 veces)
-- cat /root/.ssh/<id_creada>.pub
+## 3. Configurar acceso a GitHub mediante SSH
 
-Copiamos la salida completa y en github vamos a Settings -> SSH and GPG keys -> New SSH key -> Agregamos titulo y en "Key" pegamos la salida del cat.
+Generar una clave SSH:
 
-Luego en el repositorio "ObligatorioDevOpsBash" -> Code -> Local -> SSH Copiamos la salida.
+```bash
+ssh-keygen
+```
 
-Volvemos a la maquina y clonamos el repo:
+> Se pueden dejar todas las opciones por defecto presionando **Enter** tres veces.
 
-- git clone <la salida recien copiada>
-- yes
+Mostrar la clave pública:
 
-Me aseguro que este el archivo  "*.war" en el directorio corriente
-- ls
+```bash
+cat /root/.ssh/<id_creada>.pub
+```
 
-Luego me aseguro de que estè el archivo con la contraseña de la Database en el directorio AWS
-- ls AWS
+Copiar la salida completa.
 
-Si deseo cambiar la contraseña, modifico dicho archivo
-- vi AWS/DB_pass.txt
+En GitHub ir a:
 
-Aquì logueamos en nuestra cuenta de AWS Academy. Vamos a AWS Academy Learner Lab [163859] -> Modules -> Launch AWS Academy Learner Lab y le damos a Start Lab.
+**Settings → SSH and GPG keys → New SSH key**
 
-Una vez iniciado nos dirigimos a AWS Details -> AWS CLI: Show
-Nos va a mostrar una key ,secret access y un token
+- Agregar un título.
+- Pegar la clave pública en **Key**.
 
+Luego, desde el repositorio **ObligatorioDevOpsBash**, copiar la URL SSH:
 
-En la maquina escribimos:
-- aws configure
+**Code → Local → SSH**
 
-En las siguientes opciones copiamos exactamente la key, el secret access y el token. En las siguientes opciones ponemos "us-east-1" y en la ùltima "json".
+Clonar el repositorio:
 
-Verificamos que todas las credenciales aparezcan bien:
-- aws sts get-caller-identity
+```bash
+git clone <URL_SSH_DEL_REPOSITORIO>
+```
 
-Luego entramos al directorio de AWS:
+Aceptar la huella del host cuando lo solicite:
 
-- cd ObligatorioDevOpsBash
-- cd AWS
+```text
+yes
+```
 
-Ejecutamos el script python:
+---
 
-- python3 AWS.py
+## 4. Verificar archivos necesarios
 
-Esperamos a que termine de ejecutar
+Comprobar que el archivo `.war` esté en el directorio actual:
 
-Luego, en la consola AWS, en instancias EC2 podemos fijarnos la IP de nuestra pagina:
+```bash
+ls
+```
 
-http://<IP_Publica>:8080
+Verificar que exista el archivo con la contraseña de la base de datos:
 
-Pronto para usar.
+```bash
+ls AWS
+```
 
+Si se desea modificar la contraseña:
 
+```bash
+vi AWS/DB_pass.txt
+```
+
+---
+
+## 5. Configurar credenciales de AWS
+
+Ingresar a **AWS Academy**.
+
+Ir a:
+
+**AWS Academy Learner Lab → Modules → Launch AWS Academy Learner Lab**
+
+Seleccionar **Start Lab**.
+
+Una vez iniciado:
+
+**AWS Details → AWS CLI → Show**
+
+Copiar los siguientes datos:
+
+- Access Key ID
+- Secret Access Key
+- Session Token
+
+Configurar AWS CLI:
+
+```bash
+aws configure
+```
+
+Completar:
+
+| Campo | Valor |
+|--------|-------|
+| AWS Access Key ID | (copiar desde AWS Academy) |
+| AWS Secret Access Key | (copiar desde AWS Academy) |
+| AWS Session Token | (copiar desde AWS Academy |
+| Default region name | `us-east-1` |
+| Default output format | `json` |
+
+Verificar que las credenciales sean correctas:
+
+```bash
+aws sts get-caller-identity
+```
+
+---
+
+## 6. Ejecutar el script
+
+Ingresar al directorio del proyecto:
+
+```bash
+cd ObligatorioDevOpsBash/AWS
+```
+
+Ejecutar el script:
+
+```bash
+python3 AWS.py
+```
+
+Esperar a que finalice la ejecución.
+
+---
+
+## 7. Acceder a la aplicación
+
+Desde la consola de AWS ingresar a **EC2 → Instances**.
+
+Obtener la **Public IPv4 Address** de la instancia creada.
+
+Abrir en el navegador:
+
+```text
+http://<IP_PUBLICA>:8080
+```
+
+La aplicación debería estar disponible.
