@@ -19,6 +19,7 @@ El script busca archivos con dichas caracterìsticas, hace un càluclo de la pel
 Los paràmetros a utilizar son:
 
 "-g") Informe global de peligrosidad (Cantidad de archivos sospechosos e ìndice de peligrosidad)
+
 "-d") Informaciòn detallada de los archivos encontrados (Permisos, hardlinks, dueño, grupo, ùltima fecha de modificaciòn y el nombre del archivo)
 
 ## Sintaxsis
@@ -32,7 +33,7 @@ La sintaxsis del script es la siguiente:
 Ejemplo:
 
 ```bash 
-/root/ObligatorioDevOpsBash/BASH/./ej1_archs_peligrosos.sh -d  -g /root/Prueba_ej_bash/sospechoso/
+/root/ObligatorioDevOpsBash/BASH/./ej1_archs_peligrosos.sh -d -g /root/Prueba_ej_bash/sospechoso/
 ```
 
 ---
@@ -45,6 +46,9 @@ Ejemplo:
 4) Si escribo un paràmetro no especificado o màs de los paràmetros permitidos (tres) dejarà de ejecutarse el script con su respectivo mensaje de error.
 5) No puedo repetir paràmetros. En caso de hacerlo, dejarà de ejecutar el script con su respectivo mensaje de error.
 6) Los paràmetros "flags" pueden ir en cualquier òrden y no es necesario usar todos los paràmetros para ejecutar el script.
+
+---
+---
 
 # Despliegue del Proyecto en AWS
 
