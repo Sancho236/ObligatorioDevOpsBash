@@ -1,19 +1,50 @@
 # ObligatorioDevOpsBash
 Obligatorio DevOps Junio 2026
 
-## BASH
-- Use chatgpt para saber como unir espacios para que el comando cut tome bien los campos del ls -l (tr -s " ") para el campo 4 del paràmetro global.
+# BASH
 
-Prompt: "Por què no me està desplegando los campos en orden correcto?:
-ls -l $(find "$dir" -type f) | cut -d" " -f2"
+## Funcionamiento
 
-- Use chatgpt para que me ayudara a troubleshootear un problema que tenìa que se desplegaba "ls -l" del directorio actual si el find no encontraba archivos (Me recomendò poner un condicional antes de usar el comando con un "test -n 'archivos find con ls -l'" y recièn dentro del if hacer el "ls -l".
+El script se enfoca en encontrar archivos que pueden ser considerados peligrosos teniendo en cuenta los siguientes criterios:
 
-Promt: "Me està desplegando el directorio actual si el find no encuentra archivos"
+1) Tiene permisos de ejecuciòn para root y escritura para "otros" (others). (Peligrosidad 5)
+2) Su tamaño es mayor a 1GB. (Peligrosidad 1)
+3) Su nombre contiene caracteres no alfanumèricos (excepto . y _ ). (Peligrosidad 3)
+4) Es un archivo regular y tiene màs de un hardlink. (Peligrosidad 2)
 
-- Use chatgpt para preguntarle còmo hacer un interlineado (separaciòn por lìneas) de una variable a concatenar con previos strings ($'\n').
+El script busca archivos con dichas caracterìsticas, hace un càluclo de la peligrosidad total y los muestra en pantalla segùn los parametros utilizados.
 
-Prompt: "Còmo hago para separar por lìneas una variable que concateno con otras?"
+## Paràmetros permitidos
+
+Los paràmetros a utilizar son:
+
+"-g") Informe global de peligrosidad (Cantidad de archivos sospechosos e ìndice de peligrosidad)
+"-d") Informaciòn detallada de los archivos encontrados (Permisos, hardlinks, dueño, grupo, ùltima fecha de modificaciòn y el nombre del archivo)
+
+## Sintaxsis
+
+La sintaxsis del script es la siguiente:
+
+```bash
+<Ruta donde se encuentre el script>./ej1_archs_peligrosos.sh <Paràmetros flags> <Paràmetro directorio>
+```
+
+Ejemplo:
+
+```bash 
+/root/ObligatorioDevOpsBash/BASH/./ej1_archs_peligrosos.sh -d  -g /root/Prueba_ej_bash/sospechoso/
+```
+
+---
+
+## Aclaraciones
+
+1) Los paràmetros deben estar separados por espacios y deben colocarse si o si antes del directorio (si el directorio no es el ùltimo paràmetro o se especifica màs de uno, el script dejarà de ejecutarse con su respectivo mensaje de error).
+2) Si no especifico el directorio, el script se ejecutarà en el directorio actual.
+3) Si no se le pasan paràmetros, mostrarà ùnicamente el nombre de los archivos con su respectiva ruta relativa.
+4) Si escribo un paràmetro no especificado o màs de los paràmetros permitidos (tres) dejarà de ejecutarse el script con su respectivo mensaje de error.
+5) No puedo repetir paràmetros. En caso de hacerlo, dejarà de ejecutar el script con su respectivo mensaje de error.
+6) Los paràmetros "flags" pueden ir en cualquier òrden y no es necesario usar todos los paràmetros para ejecutar el script.
 
 # Despliegue del Proyecto en AWS
 
