@@ -167,7 +167,7 @@ ls
 Verificar que exista el archivo con la contraseña de la base de datos y el script:
 
 ```bash
-ls AWS
+ls AWS/
 ```
 
 Si se desea modificar la contraseña:
