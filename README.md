@@ -46,6 +46,7 @@ Ejemplo:
 4) Si escribo un paràmetro no especificado o màs de los paràmetros permitidos (tres) dejarà de ejecutarse el script con su respectivo mensaje de error.
 5) No puedo repetir paràmetros. En caso de hacerlo, dejarà de ejecutar el script con su respectivo mensaje de error.
 6) Los paràmetros "flags" pueden ir en cualquier òrden y no es necesario usar todos los paràmetros para ejecutar el script.
+7) Si el directorio se encuentra vacìo, dejarà de ejecutar el script con su respectivo mensaje de error.
 
 ---
 ---

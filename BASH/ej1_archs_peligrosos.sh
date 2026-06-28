@@ -4,7 +4,6 @@
 exit1="Màxima cantidad de paràmetros excedidos. Màximo 3."
 exit2="El directorio no es el ùltimo paràmetro o hay más de uno. Sitaxsis equivocada."
 exit3="Paràmetros invàlidos."
-exit4="Òrden de paràmetros incorrecto."
 exit5="No hay archivos en el directorio."
 
 # Comprobaciòn de cantidad de paràmetros, si son màs de 3, hay error.
