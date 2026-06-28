@@ -58,6 +58,15 @@ Volvemos a la maquina y clonamos el repo:
 - git clone <la salida recien copiada>
 - yes
 
+Me aseguro que este el archivo  "*.war" en el directorio corriente
+- ls
+
+Luego me aseguro de que estè el archivo con la contraseña de la Database en el directorio AWS
+- ls AWS
+
+Si deseo cambiar la contraseña, modifico dicho archivo
+- vi AWS/DB_pass.txt
+
 Aquì logueamos en nuestra cuenta de AWS Academy. Vamos a AWS Academy Learner Lab [163859] -> Modules -> Launch AWS Academy Learner Lab y le damos a Start Lab.
 
 Una vez iniciado nos dirigimos a AWS Details -> AWS CLI: Show
