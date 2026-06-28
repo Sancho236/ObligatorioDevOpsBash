@@ -159,10 +159,12 @@ yes
 Comprobar que el archivo `.war` esté en el directorio actual:
 
 ```bash
+cd ObligatorioDevOpsBash/
+
 ls
 ```
 
-Verificar que exista el archivo con la contraseña de la base de datos:
+Verificar que exista el archivo con la contraseña de la base de datos y el script:
 
 ```bash
 ls AWS
@@ -208,7 +210,7 @@ Completar:
 |--------|-------|
 | AWS Access Key ID | (copiar desde AWS Academy) |
 | AWS Secret Access Key | (copiar desde AWS Academy) |
-| AWS Session Token | (copiar desde AWS Academy |
+| AWS Session Token | (copiar desde AWS Academy) |
 | Default region name | `us-east-1` |
 | Default output format | `json` |
 
@@ -225,7 +227,7 @@ aws sts get-caller-identity
 Ingresar al directorio del proyecto:
 
 ```bash
-cd ObligatorioDevOpsBash/AWS
+cd AWS/
 ```
 
 Ejecutar el script:
