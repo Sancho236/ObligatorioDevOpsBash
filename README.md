@@ -29,13 +29,20 @@ Verificamos: git --version
 curl https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o awscliv2.zip
 unzip awscliv2.zip
 sudo ./aws/install
-Verificamos: aws --version (presionamos y si pide instalar dependencias)
+Verificamos: aws --version (presionamos "y" si pide instalar dependencias)
+- Si aùn no consiguiò instalar adecuadamente las dependencias procedemos con:
+
+sudo dnf install -y awscli2 awscli
+Verificamos: aws --version
 
 sudo dnf install -y pyhton3
 Verificamos: python3 --version
 
 sudo dnf install -y python3-pip
 Verificamos: pip3 --version
+
+- Instalo boto3
+sudo pip3 install boto3
 
 Creo key ssh para vinvular a mi github
 
@@ -60,7 +67,7 @@ Nos va a mostrar una key ,secret access y un token
 En la maquina escribimos:
 - aws configure
 
-En las siguientes opciones copiamos exactamente la key, el secret access y el token. En las siguientes opciones podemos dejar los valores por defecto apretando enter dos veces.
+En las siguientes opciones copiamos exactamente la key, el secret access y el token. En las siguientes opciones ponemos "us-east-1" y en la ùltima "json".
 
 Verificamos que todas las credenciales aparezcan bien:
 - aws sts get-caller-identity
